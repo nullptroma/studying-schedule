@@ -1,0 +1,36 @@
+@startuml
+!include _gost-theme.inc.puml
+skinparam dpi 144
+skinparam monochrome false
+skinparam componentStyle uml2
+skinparam nodesep 30
+skinparam ranksep 40
+
+node "Устройство пользователя" as Dev <<device>> #EEF5FC {
+  component "Веб-интерфейс" as UI #D9EAF7
+}
+
+node "Сервер приложения" as App <<executionEnvironment>> #FFF8EE {
+  component "API и контроль доступа" as API #FCE5CD
+  component "Каталог ресурсов" as Cat #D9EAD3
+  component "Планировщик\n(фоновая задача,\nлимит потоков)" as Pl #FCE5CD
+  component "Проверка ограничений" as Ch #FFF2CC
+  component "Хранилище версий" as St #D9EAD3
+  component "Экспорт" as Ex #D9EAF7
+}
+
+node "Сервер БД" as DbNode <<database>> #FFFFFF {
+  database "Реляционная БД" as DB #D9EAD3
+}
+
+UI -down-> API : HTTPS, TLS 1.2+
+API -down-> Pl : запуск, отмена
+API -down-> Cat
+API -down-> St
+Pl -down-> Ch : IConstraints
+Pl -down-> St : IScheduleStore
+Ch -left-> Cat
+Ex -up-> St
+Cat -down-> DB
+St -down-> DB
+@enduml
